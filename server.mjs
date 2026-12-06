@@ -5,7 +5,17 @@ import { samples, teluguSamples } from './samples.mjs';
 import { readDocument } from './document.mjs';
 
 const fields = ['title','explanation','example','realWorldExample','question','hint','answer','reviewQuestion','reviewAnswer'];
-const model = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
+const remoteProvider = process.env.GROQ_API_KEY ? {
+  name: 'Groq',
+  url: 'https://api.groq.com/openai/v1/chat/completions',
+  key: process.env.GROQ_API_KEY,
+  model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b'
+} : process.env.OPENAI_API_KEY ? {
+  name: 'OpenAI',
+  url: 'https://api.openai.com/v1/chat/completions',
+  key: process.env.OPENAI_API_KEY,
+  model: process.env.OPENAI_MODEL || 'gpt-4.1-mini'
+} : null;
 
 const sections = {
   type: 'array', maxItems: 4,
@@ -112,8 +122,8 @@ async function generate(topic, level, source, requestedLanguage, signal, onProgr
   const input = JSON.stringify({ topic: subject, level, source });
   const prompt = language === 'te' ? teluguLessonPrompt : instructions + languageInstruction(language);
   const outputSchema = language === 'te' ? teluguSchema : schema;
-  if (process.env.OPENAI_API_KEY || local) {
-    const generateLesson = process.env.OPENAI_API_KEY ? generateRemote : await local;
+  if (remoteProvider || local) {
+    const generateLesson = remoteProvider ? generateRemote : await local;
     const preview = language === 'te' && onPreview ? opening => {
       if (teluguScript.test(opening.explanation)) onPreview({ ...opening, language });
     } : undefined;
@@ -153,12 +163,12 @@ function validate(lesson) {
 
 async function generateRemote(systemPrompt, input, outputSchema, signal, onProgress) {
   onProgress?.('generating');
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const response = await fetch(remoteProvider.url, {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + remoteProvider.key, 'Content-Type': 'application/json' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
     body: JSON.stringify({
-      model,
+      model: remoteProvider.model,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: input }
@@ -167,7 +177,10 @@ async function generateRemote(systemPrompt, input, outputSchema, signal, onProgr
     })
   });
   if (!response.ok) {
-    console.error('Lesson provider HTTP status:', response.status);
+    console.error(remoteProvider.name + ' HTTP status:', response.status);
+    if (response.status === 429) {
+      throw Object.assign(new Error('The AI provider is temporarily rate-limited. Try again shortly.'), { status: 429 });
+    }
     throw new Error('The lesson provider is unavailable. Try again in a moment.');
   }
   const message = (await response.json()).choices?.[0]?.message;
@@ -196,7 +209,7 @@ async function checkAnswer({ title, question, expected, answer, mode, language }
       /^(?:₹\s*)?242(?:\.00)?[.!]?$/u.test(answer.trim())) {
     return { verdict: 'Correct', feedback: '₹242 is right. What balance earns interest in the second year?' };
   }
-  const generator = process.env.OPENAI_API_KEY ? generateRemote : await local;
+  const generator = remoteProvider ? generateRemote : await local;
   if (!generator) {
     return { verdict: 'Compare your answer', feedback: language === 'te' ? 'నమూనా సమాధానాన్ని చూసి, మీ సమాధానంలో చేర్చగల లేదా మరింత స్పష్టంగా చెప్పగల ఒక అంశాన్ని గుర్తించండి.' : 'Use the model answer to spot one idea you could add or explain more clearly.' };
   }
@@ -248,7 +261,7 @@ createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
       res.end(data);
     } else if (req.method === 'GET' && path === '/api/status') {
-      json(200, { customLessons: Boolean(process.env.OPENAI_API_KEY || await local?.catch(() => null)) });
+      json(200, { customLessons: Boolean(remoteProvider || await local?.catch(() => null)) });
     } else if (req.method === 'POST' && path === '/api/document') {
       if (req.headers['content-type'] !== 'application/octet-stream') return json(415, { error: 'Upload the original file.' });
       json(200, await readDocument(req, url.searchParams.get('type'), signal));
