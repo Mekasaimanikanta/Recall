@@ -4,7 +4,7 @@ An AI tutor that teaches topics and uploaded documents in English and Telugu usi
 
 ## Live demo
 
-Open [Recall on Render](https://recall-tutor-uyg6.onrender.com/). The demo requires sign-in. If you own the Render service, use the username `recall` and copy `RECALL_ACCESS_PASSWORD` from the service's **Environment** tab.
+Open [Recall on Render](https://recall-tutor-uyg6.onrender.com/). Anyone with the link can open the demo and start a lesson.
 
 Try **Explain tenses in Telugu** for a built-in lesson with a comparison of 12 common tense forms. Try a different topic, such as **Explain why the sky is blue in Telugu**, to exercise live Groq generation.
 
@@ -41,6 +41,6 @@ Choose **తెలుగు (Telugu)** under **Lesson language**, or keep **Auto
 
 1. Click [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FMekasaimanikanta%2FRecall) and sign in. Render reads `render.yaml` from this repository.
 2. Create a key in the [Groq Console](https://console.groq.com/keys) and enter it as `GROQ_API_KEY` in Render. The Node server runs on Render and calls Groq for custom lessons and AI feedback. If you already created the Render service, add `GROQ_API_KEY` under **Environment** and redeploy.
-3. Apply the Blueprint. When the service is live, open its URL. Sign in with username `recall` and the `RECALL_ACCESS_PASSWORD` value shown in the service's **Environment** tab. Render generates it automatically.
+3. Apply the Blueprint. When the service is live, open its URL to start a lesson.
 
-The access password protects API usage in the deployed demo. Keep it private and use HTTPS. The Docker image includes Python 3 and Poppler for DOCX and PDF extraction.
+The Docker image includes Python 3 and Poppler for DOCX and PDF extraction.
