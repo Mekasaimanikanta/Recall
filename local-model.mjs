@@ -11,7 +11,7 @@ export async function loadLocalModel() {
   let tail = Promise.resolve();
   let pending = 0;
 
-  return async (systemPrompt, input, schema, signal, onProgress) => {
+  return async (systemPrompt, input, schema, signal, onProgress, onPreview) => {
     if (pending >= 3) {
       const error = new Error('The tutor has several requests waiting. Try again shortly or open a sample.');
       error.status = 503;
@@ -30,7 +30,18 @@ export async function loadLocalModel() {
       const grammar = grammars.get(schema);
       const session = new LlamaChatSession({ contextSequence: sequence, systemPrompt, autoDisposeSequence: false });
       try {
+        let opening = '';
+        let previewSent = false;
         const result = await session.prompt(input, {
+          onTextChunk: onPreview ? chunk => {
+            if (previewSent || opening.length > 2400 || signal?.aborted) return;
+            opening += chunk;
+            const match = /^\s*\{\s*"title"\s*:\s*("(?:\\.|[^"\\])*")\s*,\s*"explanation"\s*:\s*("(?:\\.|[^"\\])*")/u.exec(opening);
+            if (match) {
+              previewSent = true;
+              onPreview({ title: JSON.parse(match[1]), explanation: JSON.parse(match[2]) });
+            }
+          } : undefined,
           grammar, maxTokens: schema.properties.sections ? 1700 : 450, temperature: 0.2, signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(schema.properties.sections ? 200000 : 90000)]) : AbortSignal.timeout(schema.properties.sections ? 200000 : 90000)
         });
         return grammar.parse(result);

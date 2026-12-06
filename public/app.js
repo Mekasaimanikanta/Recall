@@ -451,7 +451,7 @@ partSelect.addEventListener('change', () => {
 
 let lessonRequest;
 
-async function readLesson(response, onProgress) {
+async function readLesson(response, onProgress, onPreview) {
   if (!response.headers.get('content-type')?.includes('application/x-ndjson')) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not load the lesson.');
@@ -468,6 +468,7 @@ async function readLesson(response, onProgress) {
       if (event.error) throw new Error(event.error);
       if (event.lesson) return event.lesson;
       if (event.phase) onProgress(event.phase);
+      if (event.preview) onPreview(event.preview);
     }
   }
   throw new Error('The tutor connection closed before the lesson was ready. Please try again.');
@@ -483,6 +484,9 @@ async function startLesson(input) {
   lessonRequest = request;
   const timeout = setTimeout(() => request.abort('timeout'), 250000);
   const started = Date.now();
+  const previewPanel = byId('lesson-preview');
+  previewPanel.hidden = true;
+  previewPanel.replaceChildren();
   byId('lesson-elapsed').textContent = '0s elapsed';
   const timer = setInterval(() => {
     const seconds = Math.floor((Date.now() - started) / 1000);
@@ -504,6 +508,12 @@ async function startLesson(input) {
       if (request !== lessonRequest) return;
       if (phase === 'queued') setStatus('The tutor is finishing another request. Your lesson is queued.');
       if (phase === 'generating') setStatus('Writing your explanation, examples, and practice questions…');
+    }, preview => {
+      if (request !== lessonRequest) return;
+      previewPanel.replaceChildren(element('h2', preview.title), element('p', preview.explanation, 'lesson-intro'),
+        element('p', 'మిగిలిన ఉదాహరణలు, అభ్యాస ప్రశ్నలు సిద్ధమవుతున్నాయి…', 'notice'));
+      previewPanel.hidden = false;
+      setStatus('The opening explanation is ready. The tutor is writing the rest.');
     });
     if (request !== lessonRequest) return;
     setStatus(data.clarification || '');
@@ -523,6 +533,7 @@ async function startLesson(input) {
       lessonRequest = null;
       startButton.disabled = false;
       byId('lesson-wait').hidden = true;
+      previewPanel.hidden = true;
       byId('start-label').textContent = 'Start lesson';
     }
   }

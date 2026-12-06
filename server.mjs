@@ -61,6 +61,7 @@ const instructions = [
 const local = process.env.RECALL_MODEL_PATH ? import('./local-model.mjs').then(module => module.loadLocalModel()) : null;
 local?.catch(error => console.error('Local model startup failed:', error.message));
 
+const completedTeluguLessons = new Map();
 const teluguScript = /[\u0c00-\u0c7f]/u;
 const teluguRequest = /\b(?:in|into)\s+(?:the\s+)?telugu(?:\s+language)?\b|\btelugu\s+lo\b|తెలుగులో|తెలుగు భాషలో/iu;
 
@@ -84,7 +85,7 @@ function followsLanguage(lesson, language) {
     ...lesson.sections.map(section => section.text)].every(text => teluguScript.test(text));
 }
 
-async function generate(topic, level, source, requestedLanguage, signal, onProgress) {
+async function generate(topic, level, source, requestedLanguage, signal, onProgress, onPreview) {
   const language = resolveLanguage(requestedLanguage, topic, source);
   const subject = topic.replace(teluguRequest, '').replace(/\s+/g, ' ').trim() || topic;
   const normalizedTopic = subject.toLowerCase().replace(/[.!?]+$/u, '');
@@ -104,19 +105,29 @@ async function generate(topic, level, source, requestedLanguage, signal, onProgr
     return { ...sample, language, ...(extra ? { sections: [...sample.sections, extra] } : {}) };
   }
 
+  const cacheKey = language === 'te' && !source ? JSON.stringify([normalizedTopic, level]) : null;
+  if (cacheKey && completedTeluguLessons.has(cacheKey)) return completedTeluguLessons.get(cacheKey);
+
   const input = JSON.stringify({ topic: subject, level, source });
   const prompt = language === 'te' ? teluguLessonPrompt : instructions + languageInstruction(language);
   const outputSchema = language === 'te' ? teluguSchema : schema;
   if (process.env.OPENAI_API_KEY || local) {
     const generateLesson = process.env.OPENAI_API_KEY ? generateRemote : await local;
-    const lesson = validate(await generateLesson(prompt, input, outputSchema, signal, onProgress));
-    if (lesson && followsLanguage(lesson, language)) return { ...lesson, language };
-    const retry = validate(await generateLesson(
+    const preview = language === 'te' && onPreview ? opening => {
+      if (teluguScript.test(opening.explanation)) onPreview({ ...opening, language });
+    } : undefined;
+    const lesson = validate(await generateLesson(prompt, input, outputSchema, signal, onProgress, preview));
+    const result = lesson && followsLanguage(lesson, language) ? lesson : validate(await generateLesson(
       prompt + ' The previous response was incomplete. For a clear topic write every lesson field, at least two sections, and at least two diagram nodes. Otherwise ask a real clarifying question.',
-      input, outputSchema, signal, onProgress
+      input, outputSchema, signal, onProgress, preview
     ));
-    if (retry && followsLanguage(retry, language)) return { ...retry, language };
-    throw new Error('The provider returned an incomplete lesson.');
+    if (!result || !followsLanguage(result, language)) throw new Error('The provider returned an incomplete lesson.');
+    const complete = { ...result, language };
+    if (cacheKey && !complete.clarification) {
+      if (completedTeluguLessons.size >= 32) completedTeluguLessons.delete(completedTeluguLessons.keys().next().value);
+      completedTeluguLessons.set(cacheKey, complete);
+    }
+    return complete;
   }
 
   const error = new Error('Custom AI lessons need a model connection. You can try a sample lesson in the meantime.');
@@ -255,7 +266,8 @@ createServer(async (req, res) => {
         send({ phase: 'starting' });
       }
       const lesson = await generate(topic, input.level, source, input.language, signal,
-        streamLesson ? phase => send({ phase }) : undefined);
+        streamLesson ? phase => send({ phase }) : undefined,
+        streamLesson ? preview => send({ preview }) : undefined);
       if (streamLesson) {
         send({ lesson });
         res.end();

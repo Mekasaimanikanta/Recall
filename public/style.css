@@ -59,7 +59,7 @@ summary { cursor: pointer; width: fit-content; }
 .samples { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .9rem; }
 .samples span { flex-basis: 100%; font-weight: 700; color: var(--muted); }
 .samples button { border-radius: 999px; padding: 5px 12px; min-height: 36px; }
-#lesson, #reviews { max-width: 880px; margin: 24px auto 0; }
+#lesson, #lesson-preview, #reviews { max-width: 880px; margin: 24px auto 0; }
 #review-view .hero { max-width: 880px; margin: auto; }
 h2 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; overflow-wrap: anywhere; }
 h3 { margin: 0 0 6px; font-size: 1.1rem; }
@@ -127,5 +127,5 @@ article p { margin: 5px 0 15px; white-space: pre-wrap; overflow-wrap: anywhere; 
 .lesson-progress li { padding: 4px 11px; border-radius: 99px; background: #f0f3eb; color: var(--muted); font-size: .875rem; }
 .lesson-progress li[aria-current="step"] { background: var(--green); color: white; font-weight: 700; }
 
-#lesson[lang="te"], #lesson[lang="te"] h2, option[lang="te"] { font-family: 'Noto Sans Telugu', system-ui, sans-serif; }
+#lesson[lang="te"], #lesson[lang="te"] h2, #lesson-preview, #lesson-preview h2, option[lang="te"] { font-family: 'Noto Sans Telugu', system-ui, sans-serif; }
 #lesson[lang="te"] h2 { line-height: 1.25; }
