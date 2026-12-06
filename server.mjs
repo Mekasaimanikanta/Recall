@@ -62,10 +62,11 @@ const local = process.env.RECALL_MODEL_PATH ? import('./local-model.mjs').then(m
 local?.catch(error => console.error('Local model startup failed:', error.message));
 
 const teluguScript = /[\u0c00-\u0c7f]/u;
+const teluguRequest = /\b(?:in|into)\s+(?:the\s+)?telugu(?:\s+language)?\b|\btelugu\s+lo\b|తెలుగులో|తెలుగు భాషలో/iu;
 
 function resolveLanguage(requested, topic, source) {
+  if (teluguRequest.test(topic)) return 'te';
   if (requested === 'en' || requested === 'te') return requested;
-  if (/\b(?:in|into)\s+telugu\b|\btelugu\s+(?:lo|language|please)\b|తెలుగులో/iu.test(topic)) return 'te';
   if (teluguScript.test(topic) || teluguScript.test(source)) return 'te';
   return 'auto';
 }
@@ -85,12 +86,23 @@ function followsLanguage(lesson, language) {
 
 async function generate(topic, level, source, requestedLanguage, signal, onProgress) {
   const language = resolveLanguage(requestedLanguage, topic, source);
-  const subject = topic.replace(/\b(?:in|into)\s+telugu\b|తెలుగులో/giu, '').trim() || topic;
+  const subject = topic.replace(teluguRequest, '').replace(/\s+/g, ' ').trim() || topic;
   const normalizedTopic = subject.toLowerCase().replace(/[.!?]+$/u, '');
   const clarification = ambiguousTopics.get(normalizedTopic);
   if (clarification && !source && language !== 'te') return { clarification };
-  const sample = (language === 'te' ? teluguSamples : samples).get(normalizedTopic);
-  if (sample && level === 'Beginner' && !source) return { ...sample, language };
+  const sampleSet = language === 'te' ? teluguSamples : samples;
+  const sampleTopic = normalizedTopic.replace(/^(?:please\s+)?(?:explain|teach me|tell me about)\s+/u, '')
+    .replace(/^(?:about|all|the)\s+/u, '').replace(/^[\s,.;:–-]+|[\s,.;:–-]+$/gu, '')
+    .replace(/\s+(?:in\s+detail|please)$/u, '').replace(/\s+వివరించండి$/u, '').trim();
+  const sample = sampleSet.get(normalizedTopic) ?? sampleSet.get(sampleTopic);
+  if (sample && !source && (level === 'Beginner' || (language === 'te' && sample.comparison))) {
+    const extra = level === 'Advanced'
+      ? { heading: 'భాషా విశ్లేషణ', text: 'ఆంగ్లంలో క్రియకు ప్రత్యక్షంగా మారే కాల రూపాలు ప్రధానంగా past, present. Future గురించి will, going to వంటి నిర్మాణాలతో చెబుతాం. ఈ పట్టికలోని పన్నెండు రూపాలు కాలం, క్రియా విధానం కలయికలను నేర్చుకోవడానికి ఉపయోగపడతాయి.' }
+      : level === 'Intermediate'
+        ? { heading: 'కాలాన్ని తెలిపే పదాలను గమనించండి', text: 'Yesterday తో సాధారణంగా past simple వాడండి. Since తో పని మొదలైన సమయాన్ని, for తో అది ఎంతకాలం కొనసాగిందో చెప్పండి. సందర్భాన్ని బట్టి ఇవి perfect లేదా perfect continuous రూపాలతో రావచ్చు.' }
+        : null;
+    return { ...sample, language, ...(extra ? { sections: [...sample.sections, extra] } : {}) };
+  }
 
   const input = JSON.stringify({ topic: subject, level, source });
   const prompt = language === 'te' ? teluguLessonPrompt : instructions + languageInstruction(language);

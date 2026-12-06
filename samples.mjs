@@ -142,3 +142,7 @@ export const teluguSamples = new Map(
 for (const name of ['python loops', 'loops in python', 'explain python loops', 'explain loops in python', 'పైథాన్‌లో లూప్‌లు']) {
   teluguSamples.set(name, teluguLoops);
 }
+
+for (const name of ['కాలాలు', 'ఆంగ్ల కాలాలు', 'ఇంగ్లీష్ కాలాలు', 'క్రియా కాలాలు', 'టెన్సెస్', 'ఇంగ్లీష్ టెన్సెస్', 'ఆంగ్ల క్రియా కాలాలు', 'all english tenses', 'english grammar tenses']) {
+  teluguSamples.set(name, teluguTenses);
+}
