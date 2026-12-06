@@ -20,3 +20,11 @@ New AI lessons include short teaching sections and a visual guide. The built-in 
 ## Telugu lessons
 
 Choose **తెలుగు (Telugu)** under **Lesson language**, or keep **Auto** and enter a request such as “Explain tenses in Telugu.” Auto also recognizes Telugu script in a topic or source. The tutor keeps English examples and code when those are the material being taught.
+
+## Deploy on Render
+
+1. Click [Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FMekasaimanikanta%2FRecall) and sign in. Render reads `render.yaml` from this repository.
+2. Provide your OpenAI API key as `OPENAI_API_KEY` in Render. This enables custom lessons and AI feedback. The free web service runs the Node server and document tools, while OpenAI handles model inference.
+3. Apply the Blueprint. When the service is live, open its URL. Sign in with username `recall` and the `RECALL_ACCESS_PASSWORD` value shown in the service's **Environment** tab. Render generates it automatically.
+
+The access password protects API usage in the deployed demo. Keep it private and use HTTPS. The Docker image includes Python 3 and Poppler for DOCX and PDF extraction.

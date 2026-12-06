@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { samples, teluguSamples } from './samples.mjs';
@@ -210,12 +211,30 @@ async function checkAnswer({ title, question, expected, answer, mode, language }
 }
 
 const assets = new Map([['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']], ['/app.js',['app.js','text/javascript']], ['/visuals/tenses.svg',['visuals/tenses.svg','image/svg+xml']], ['/visuals/photosynthesis.svg',['visuals/photosynthesis.svg','image/svg+xml']]]);
+const digest = value => createHash('sha256').update(value).digest();
+const accessPassword = process.env.RECALL_ACCESS_PASSWORD;
+const expectedAccess = accessPassword ? digest('recall:' + accessPassword) : null;
+
 createServer(async (req, res) => {
   const client = new AbortController();
   res.once('close', () => client.abort());
   const signal = AbortSignal.any([client.signal, AbortSignal.timeout(240000)]);
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname;
+  if (req.method === 'GET' && path === '/healthz') {
+    res.writeHead(200, { 'Cache-Control': 'no-store' });
+    res.end('ok');
+    return;
+  }
+  if (expectedAccess) {
+    const credentials = req.headers.authorization?.match(/^Basic (.+)$/i)?.[1] || '';
+    const suppliedAccess = digest(Buffer.from(credentials, 'base64'));
+    if (!timingSafeEqual(expectedAccess, suppliedAccess)) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Recall", charset="UTF-8"', 'Cache-Control': 'no-store' });
+      res.end('Sign in to Recall.');
+      return;
+    }
+  }
   let streamLesson = false;
   const send = event => res.write(JSON.stringify(event) + '\n');
   const json = (code, data) => {

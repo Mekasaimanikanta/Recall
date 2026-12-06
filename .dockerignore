@@ -1,0 +1,8 @@
+*
+!server.mjs
+!document.mjs
+!local-model.mjs
+!samples.mjs
+!read-docx.py
+!public/
+!public/**
