@@ -4,9 +4,11 @@ An AI tutor that teaches topics and uploaded documents in English and Telugu usi
 
 ## Live demo
 
-Open [Recall on Render](https://recall-tutor-uyg6.onrender.com/). Anyone with the link can open the demo and start a lesson.
+**[Try Recall live](https://recall-tutor-uyg6.onrender.com/)** · Open to everyone, with no account or sign-in required.
 
-Try **Explain tenses in Telugu** for a built-in lesson with a comparison of 12 common tense forms. Try a different topic, such as **Explain why the sky is blue in Telugu**, to exercise live Groq generation.
+- **English tenses in Telugu** opens a built-in lesson comparing 12 common tense forms.
+- **Why does ice float?** generates a custom lesson with Groq.
+- **Explain why the sky is blue in Telugu** generates a custom lesson in Telugu.
 
 ## How Recall works
 
@@ -17,9 +19,27 @@ Try **Explain tenses in Telugu** for a built-in lesson with a comparison of 12 c
 
 ## Run locally
 
-Run with Node.js 22 or later using `node server.mjs`. Sample lessons are available immediately. Set `GROQ_API_KEY` for custom topics, source-based lessons, and AI feedback. Groq uses `openai/gpt-oss-20b` by default. To override it, set `GROQ_MODEL` to a model that supports strict structured outputs. OpenAI remains an alternative through `OPENAI_API_KEY` and optional `OPENAI_MODEL`. Custom lessons send the topic, chosen level, and any pasted excerpt to the configured AI provider.
+Install Node.js 22 or newer. Clone the repository, then start the server:
 
-The server listens on port 3000 by default. Set `PORT` to override it.
+```sh
+git clone https://github.com/Mekasaimanikanta/Recall.git
+cd Recall
+node server.mjs
+```
+
+Open [http://localhost:3000](http://localhost:3000). Sample lessons are available immediately.
+
+For custom topics, document lessons, and AI feedback, set one of these server environment variables before starting:
+
+| Variable | Purpose |
+| --- | --- |
+| `GROQ_API_KEY` | Enables Groq, the provider used by the live demo. |
+| `GROQ_MODEL` | Optional Groq model with strict structured outputs. Defaults to `openai/gpt-oss-20b`. |
+| `OPENAI_API_KEY` | Uses OpenAI when a Groq key is absent. |
+| `OPENAI_MODEL` | Optional OpenAI model. Defaults to `gpt-4.1-mini`. |
+| `PORT` | Optional server port. Defaults to `3000` locally. |
+
+Custom lessons send the topic, lesson settings and selected source text to the configured AI provider.
 
 ## Run with a local model
 
