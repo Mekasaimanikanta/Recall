@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+*.gguf
+*.zip
+__pycache__/
+.DS_Store

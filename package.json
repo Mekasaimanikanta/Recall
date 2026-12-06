@@ -1,0 +1,8 @@
+{
+  "name": "recall-tutor",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs" },
+  "optionalDependencies": { "node-llama-cpp": "3.22.4" }
+}

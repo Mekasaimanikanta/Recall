@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f4ed">
+<title>Recall — Learn it. Keep it.</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" type="module"></script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="#learn" aria-label="Recall home"><span class="mark" aria-hidden="true"><span class="flower"><i></i><i></i><i></i><i></i></span></span> Recall</a>
+<nav aria-label="Main navigation"><a href="#learn">Learn</a><a href="#review">Review <span id="due-count" hidden></span></a></nav>
+</div></header>
+<main>
+<section id="learn-view">
+<div class="start-grid">
+<div class="hero"><div class="motif flower" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Learn it.<br><em>Keep it.</em></h1><p>Understand a topic through examples. Explain it in your own words. Come back to see what you remember.</p></div>
+<div class="composer card">
+<form id="topic-form">
+<label for="topic">What do you want to learn?</label>
+<input id="topic" name="topic" maxlength="240" placeholder="e.g. Explain English tenses">
+<div class="settings"><label for="level">Level <select id="level" name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label><label for="language">Lesson language <select id="language" name="language"><option value="auto">Auto</option><option value="en">English</option><option value="te" lang="te">తెలుగు (Telugu)</option></select></label><button class="primary" type="submit"><span id="start-label">Start lesson</span> <span class="arrow" aria-hidden="true"></span></button></div>
+<details id="source-options">
+<summary>Upload a file or paste text</summary>
+<label for="document">Upload a document</label>
+<input id="document" type="file" accept=".txt,.md,.pdf,.docx" aria-describedby="upload-help">
+<p id="upload-help" class="notice">TXT, Markdown, text-based PDF or DOCX · Up to 5 MB</p>
+<p id="upload-status" class="notice" role="status"></p>
+<div id="document-parts" hidden>
+<label for="document-part">Document section</label>
+<select id="document-part"></select>
+</div>
+<label for="source">Source excerpt</label>
+<textarea id="source" name="source" maxlength="6000" rows="4" placeholder="Paste a passage or edit the extracted text"></textarea>
+</details>
+<p id="availability" class="notice" hidden></p>
+<p id="status" role="status"></p>
+<div id="lesson-wait" class="actions" hidden><output id="lesson-elapsed" aria-label="Elapsed time"></output><button id="cancel-lesson" type="button">Cancel lesson</button></div>
+</form>
+<div class="samples"><span>Try a sample</span><button type="button">Compound interest</button><button type="button">Photosynthesis</button><button type="button">Gradient descent</button><button type="button">English tenses</button></div>
+</div>
+</div>
+<article id="lesson" class="card" hidden tabindex="-1"></article>
+</section>
+<section id="review-view" hidden>
+<div class="hero"><h1>My lessons</h1><p>See what you’ve studied and when to recall it next.</p></div>
+<div id="review-dashboard">
+  <div id="review-summary" class="review-summary"></div>
+  <div id="review-filters" class="actions" aria-label="Filter lessons">
+    <button type="button" data-filter="all" aria-pressed="true">All lessons</button>
+    <button type="button" data-filter="due" aria-pressed="false">Due now</button>
+    <button type="button" data-filter="scheduled" aria-pressed="false">Scheduled</button>
+  </div>
+</div>
+<div id="reviews"></div>
+</section>
+</main>
+</body>
+</html>

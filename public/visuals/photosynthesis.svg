@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260">
+  <rect width="720" height="260" rx="18" fill="#edf3e8"/>
+  <path d="M40 208H680" stroke="#a78868" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="133" cy="66" r="34" fill="#efbd54"/>
+  <path d="M173 82l115 42m-19-19 19 19-27 3" stroke="#a9761b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M362 206V101m0 45 62-50m-62 60-62-37" stroke="#2b6549" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M371 136c2-58 33-86 107-81-6 55-40 86-107 81Z" fill="#5d9465"/>
+  <path d="M345 149c-58 3-91-18-101-67 53-9 90 14 101 67Z" fill="#74a56d"/>
+  <path d="M363 204l-35 31m35-31v35m0-35 37 31" stroke="#846349" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g font-family="system-ui,sans-serif" font-size="21" fill="#234536" font-weight="650">
+    <text x="64" y="137">Sunlight</text>
+    <text x="480" y="92">Leaves make sugar</text>
+    <text x="480" y="125">and release oxygen.</text>
+    <text x="64" y="239">Roots take up water.</text>
+  </g>
+</svg>

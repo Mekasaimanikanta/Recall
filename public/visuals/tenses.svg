@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200">
+  <rect width="720" height="200" rx="18" fill="#edf3e8"/>
+  <path d="M95 100H635m-16-13 16 13-16 13" fill="none" stroke="#527b65" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#24513e" stroke="#fffefa" stroke-width="5">
+    <circle cx="150" cy="100" r="12"/><circle cx="360" cy="100" r="12"/><circle cx="570" cy="100" r="12"/>
+  </g>
+  <g fill="#1b3c30" font-family="system-ui,sans-serif" font-size="23" font-weight="700" text-anchor="middle">
+    <text x="150" y="68">Past</text><text x="360" y="68">Present</text><text x="570" y="68">Future</text>
+  </g>
+  <g fill="#365d4a" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">
+    <text x="150" y="145">I studied.</text><text x="360" y="145">I study.</text><text x="570" y="145">I will study.</text>
+  </g>
+</svg>
